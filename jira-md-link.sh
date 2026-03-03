@@ -31,8 +31,8 @@ done
 
 if [[ -z "${KEY:-}" ]]; then
   echo "Usage: $(basename "$0") [--format bare|key|full] ISSUE-KEY" >&2
-  echo "Example: $(basename "$0") CHANGE-12345" >&2
-  echo "Example: $(basename "$0") --format key CHANGE-12345" >&2
+  echo "Example: $(basename "$0") FOO-12345" >&2
+  echo "Example: $(basename "$0") --format key FOO-12345" >&2
   exit 1
 fi
 RAW=$(jira issue view "$KEY" --raw 2>/dev/null) || {
@@ -40,7 +40,7 @@ RAW=$(jira issue view "$KEY" --raw 2>/dev/null) || {
   exit 1
 }
 
-# Parse JSON: key, fields.summary, and base URL from self (e.g. https://change.atlassian.net/rest/api/3/issue/12345)
+# Parse JSON: key, fields.summary, and base URL from self (e.g. https://foo.atlassian.net/rest/api/3/issue/12345)
 # Requires jq
 if ! command -v jq &>/dev/null; then
   echo "jq is required. Install with: brew install jq" >&2
@@ -52,7 +52,7 @@ if [[ -z "$SUMMARY" ]]; then
   SUMMARY="$KEY"
 fi
 
-# Derive base URL from API self link (e.g. https://change.atlassian.net/rest/api/3/issue/12345 -> https://change.atlassian.net)
+# Derive base URL from API self link (e.g. https://foo.atlassian.net/rest/api/3/issue/12345 -> https://foo.atlassian.net)
 SELF=$(echo "$RAW" | jq -r '.self // empty')
 if [[ -n "$SELF" ]]; then
   BASE_URL=$(echo "$SELF" | sed -E 's|(https?://[^/]+).*|\1|')
