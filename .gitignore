@@ -1,0 +1,3 @@
+# Optional local overrides
+*.local
+.env
